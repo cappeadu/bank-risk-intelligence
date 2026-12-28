@@ -1,0 +1,58 @@
+# Banking Risk & Financial Crime Intelligence Platform
+
+An educational project to explore how data engineering, analytics, machine learning and AI assistance can support banking risk and financial crime analysts.
+
+## The problem
+
+Bank analysts often need to piece together customer and account details, loan history, transactions, alerts, investigation notes and policy guidance from separate places. That makes it harder to understand why an alert was raised and what evidence should be reviewed.
+
+This project aims to bring that information into one analyst workspace. It is designed to help an analyst review a customer’s context, understand unusual activity, find relevant policy guidance and prepare an evidence-based investigation draft.
+
+## What we are building
+
+The planned workspace will bring together:
+
+- **Customer risk information:** customer profiles, account activity, loans, repayments and explainable risk indicators.
+- **Transaction monitoring:** understandable rules first, followed by experiments with anomaly detection to highlight unusual patterns.
+- **Investigation review:** alert details, related records, analyst notes and review outcomes.
+- **Policy search:** relevant passages from fictional bank policies and carefully sourced public guidance, shown with references.
+- **Draft investigation summaries:** AI-assisted drafts that point to retrieved evidence and identify uncertainty for an analyst to check.
+
+Credit risk and financial crime are different problems in this project. For example, missed loan repayments do not by themselves mean financial crime, and an unusual transaction is not proof of fraud. The project keeps those analytical goals separate.
+
+## How the pieces fit together
+
+We will generate linked synthetic banking data, store structured records for analysis, and use Python and SQL for data checks and business analysis. Rules and later machine learning experiments will identify patterns for review. An API will provide controlled access to customer, loan, transaction and alert information. The analyst interface will bring this information together with policy search and, later, AI-assisted drafts.
+
+The language model is an assistant around the data and documents, not the transaction-monitoring engine. It should use information retrieved through the application and distinguish recorded evidence from its interpretation.
+
+## Human review and data safety
+
+This is a learning and demonstration project, not a live banking decision system. It will use synthetic UK retail-bank data only; no real customer or former-employer data should be used. The agreed synthetic dataset covers January 2024 through December 2025, uses GBP, and has a reproducibility seed of 42. Its record counts are generation targets, not claims about a real bank.
+
+The application can help an analyst investigate and document an alert. It will not autonomously accuse a customer of fraud, freeze an account or submit a suspicious activity report. An authorised person reviews the evidence and makes those decisions.
+
+## Planned implementation stages
+
+We will build the project in small stages and review each stage before starting the next:
+
+1. Generate and validate the synthetic datasets.
+2. Load the data into a relational database.
+3. Answer business questions with analytics and SQL.
+4. Build a small set of useful dashboards.
+5. Train and evaluate credit-risk and transaction-anomaly models.
+6. Expose core data and model functions through an API.
+7. Add policy document retrieval with source references.
+8. Connect the language model to controlled application functions.
+9. Create evidence-linked investigation drafts for analyst review.
+10. Package and deploy a hosted demonstration.
+
+The credit-risk target is loan default, defined for this project as 90 or more days past due. An anomaly score will indicate unusualness; it will not be presented as a fraud probability.
+
+## Learning goals
+
+By building this project, the goal is to practise relational data design, synthetic data generation, SQL analysis, machine learning evaluation, API development, document retrieval, controlled AI tool use, human review and deployment. The aim is to understand how the parts fit together, not just to produce a model endpoint.
+
+## Stage 1: synthetic data generator
+
+The first implementation stage creates eight related synthetic banking datasets. The generator and its beginner-friendly specifications, assumptions, terminology, and run instructions will be documented in [`docs/`](docs/README.md). The project uses `uv` to manage Python dependencies and run the generator.

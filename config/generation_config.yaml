@@ -1,0 +1,30 @@
+project:
+  name: banking_risk_intelligence
+  institution: fictional_uk_retail_bank
+  currency: GBP
+  random_seed: 42
+
+dates:
+  reporting_start: "2024-01-01"
+  reporting_end: "2025-12-31"
+  loan_origination_start: "2022-01-01"
+  loan_origination_end: "2025-12-31"
+  snapshot_frequency: monthly
+  snapshot_day: month_end
+
+record_targets:
+  customers: 5000
+  loans: 10000
+  repayments: 100000
+  loan_monthly_snapshots: 200000
+  transactions: 200000
+  monitoring_rules: 15
+  alerts: 5000
+  investigations: 3500
+  approximate_target_tolerance: 0.05
+
+data_quality:
+  missing_employment_rate: 0.01
+  missing_income_rate: 0.02
+  duplicate_transaction_rate: 0.001
+  invalid_customer_reference_rate: 0.0005
