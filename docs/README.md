@@ -1,9 +1,10 @@
 # Synthetic data generator documentation
 
-This folder will explain how the Stage 1 synthetic datasets are specified, generated, cleaned, and checked. The documentation is being completed alongside the generator so its run commands and explanations match the working implementation.
+This folder explains how the synthetic datasets are specified, generated, cleaned, and checked. The documentation is being completed alongside the generator so its run commands and explanations match the working implementation.
 
 Planned guides:
 
+- [Loan repayments and monthly history](loan-history.md): repayment outcomes, snapshot logic, derived default fields, and the current repayment-count question.
 - The eight datasets, their fields, and the agreed generation assumptions.
 - A flowchart showing how customer and loan data lead to alerts and investigations.
 - Plain-language explanations of technical terms used in the specification.

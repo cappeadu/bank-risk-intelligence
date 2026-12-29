@@ -214,3 +214,43 @@ loan_generation:
       share: 0.15
   term_income_weighting_power: 1.0
   origination_policy: uniform_after_customer_since
+
+repayment_generation:
+  # Synthetic demonstration profiles are assigned once per loan. Income affects
+  # outcome probabilities through payment burden; it does not determine outcomes.
+  profile_distribution:
+    Stable: 0.70
+    Occasional delay: 0.15
+    Financial pressure: 0.10
+    Persistent arrears: 0.05
+  outcome_probabilities:
+    Stable:
+      On time: 0.95
+      Late: 0.03
+      Partial: 0.01
+      Missed: 0.01
+    Occasional delay:
+      On time: 0.75
+      Late: 0.15
+      Partial: 0.05
+      Missed: 0.05
+    Financial pressure:
+      On time: 0.45
+      Late: 0.15
+      Partial: 0.20
+      Missed: 0.20
+    Persistent arrears:
+      On time: 0.20
+      Late: 0.10
+      Partial: 0.20
+      Missed: 0.50
+  payment_burden_income_addon: 500
+  payment_burden_multiplier_max: 2.0
+  partial_payment_min_fraction: 0.10
+  partial_payment_max_fraction: 0.90
+  maximum_payment_delay_days: 30
+  payment_method_distribution:
+    Direct debit: 0.60
+    Bank transfer: 0.25
+    Card: 0.10
+    Other: 0.05

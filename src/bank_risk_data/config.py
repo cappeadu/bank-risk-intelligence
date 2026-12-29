@@ -251,6 +251,50 @@ class LoanGenerationSettings(StrictConfigModel):
         return self
 
 
+class RepaymentGenerationSettings(StrictConfigModel):
+    """Synthetic payment behavior assumptions used to simulate loan history."""
+
+    profile_distribution: dict[str, float]
+    outcome_probabilities: dict[str, dict[str, float]]
+    payment_burden_income_addon: float = Field(ge=0)
+    payment_burden_multiplier_max: float = Field(ge=1)
+    partial_payment_min_fraction: float = Field(gt=0, le=1)
+    partial_payment_max_fraction: float = Field(gt=0, le=1)
+    maximum_payment_delay_days: int = Field(ge=0)
+    payment_method_distribution: dict[str, float]
+
+    @field_validator("profile_distribution", "payment_method_distribution")
+    @classmethod
+    def distributions_sum_to_one(cls, weights: dict[str, float]) -> dict[str, float]:
+        return _validate_distribution(weights)
+
+    @field_validator("outcome_probabilities")
+    @classmethod
+    def each_profile_has_valid_outcomes(
+        cls, profiles: dict[str, dict[str, float]]
+    ) -> dict[str, dict[str, float]]:
+        expected_outcomes = {"On time", "Late", "Partial", "Missed"}
+        if not profiles:
+            raise ValueError("at least one repayment behavior profile is required")
+        for profile, probabilities in profiles.items():
+            if set(probabilities) != expected_outcomes:
+                raise ValueError(
+                    f"{profile!r} must define On time, Late, Partial, and Missed outcomes"
+                )
+            _validate_distribution(probabilities)
+        return profiles
+
+    @model_validator(mode="after")
+    def repayment_settings_are_consistent(self) -> "RepaymentGenerationSettings":
+        if set(self.profile_distribution) != set(self.outcome_probabilities):
+            raise ValueError(
+                "repayment profiles must match the configured outcome probability profiles"
+            )
+        if self.partial_payment_min_fraction > self.partial_payment_max_fraction:
+            raise ValueError("partial payment fraction bounds are reversed")
+        return self
+
+
 class GenerationConfig(StrictConfigModel):
     """Validated settings shared by generation and validation functions."""
 
@@ -260,6 +304,7 @@ class GenerationConfig(StrictConfigModel):
     data_quality: DataQualityRates
     customer_generation: CustomerGenerationSettings
     loan_generation: LoanGenerationSettings
+    repayment_generation: RepaymentGenerationSettings
 
     @model_validator(mode="after")
     def loan_allocation_matches_target(self) -> "GenerationConfig":
