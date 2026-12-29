@@ -5,6 +5,7 @@ This folder explains how the synthetic datasets are specified, generated, cleane
 Planned guides:
 
 - [Loan repayments and monthly history](loan-history.md): repayment outcomes, snapshot logic, derived default fields, and the current repayment-count question.
+- [Transactions and monitoring rules](transactions-and-monitoring.md): transaction fields, synthetic scenario defaults, rule catalogue, terminology, and interactive `uv` commands.
 - The eight datasets, their fields, and the agreed generation assumptions.
 - A flowchart showing how customer and loan data lead to alerts and investigations.
 - Plain-language explanations of technical terms used in the specification.

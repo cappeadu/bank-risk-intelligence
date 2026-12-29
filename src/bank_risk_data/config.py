@@ -295,6 +295,107 @@ class RepaymentGenerationSettings(StrictConfigModel):
         return self
 
 
+class TransactionGenerationSettings(StrictConfigModel):
+    """Fictional transaction patterns for the synthetic evaluation dataset."""
+
+    scenario_distribution: dict[str, float]
+    transaction_type_distribution: dict[str, float]
+    channel_distribution: dict[str, float]
+    transaction_status_distribution: dict[str, float]
+    counterparty_country_distribution: dict[str, float]
+    transaction_amount_median_gbp: float = Field(gt=0)
+    transaction_amount_lognormal_sigma: float = Field(gt=0)
+    income_amount_weight: float = Field(ge=0)
+    high_value_transfer_multiplier: float = Field(gt=1)
+    rapid_sequence_size: int = Field(ge=2)
+    rapid_sequence_window_minutes: int = Field(gt=0)
+    rapid_outgoing_share: float = Field(ge=0, le=1)
+    cash_sequence_size: int = Field(ge=3)
+    cash_deposit_count_per_sequence: int = Field(ge=3)
+    cash_sequence_window_hours: int = Field(gt=0)
+    structuring_sequence_size: int = Field(ge=3)
+    structuring_transaction_cap_gbp: float = Field(gt=0)
+    structuring_aggregate_min_gbp: float = Field(gt=0)
+    dormant_sequence_size: int = Field(ge=1)
+    dormant_inactivity_days: int = Field(gt=0)
+    domestic_country_code: str = Field(min_length=2, max_length=3)
+    geographic_change_country_code: str = Field(min_length=2, max_length=3)
+    counterparty_registry_size: int = Field(ge=100)
+    preferred_counterparty_count: int = Field(ge=1)
+    preferred_counterparty_share: float = Field(ge=0, le=1)
+
+    @field_validator(
+        "scenario_distribution",
+        "transaction_type_distribution",
+        "channel_distribution",
+        "transaction_status_distribution",
+        "counterparty_country_distribution",
+    )
+    @classmethod
+    def distributions_sum_to_one(cls, weights: dict[str, float]) -> dict[str, float]:
+        return _validate_distribution(weights)
+
+    @model_validator(mode="after")
+    def transaction_settings_are_consistent(self) -> "TransactionGenerationSettings":
+        expected_scenarios = {
+            "normal_activity",
+            "high_value_transfer",
+            "rapid_movement",
+            "cash_intensive",
+            "geographic_change",
+            "structuring_pattern",
+            "dormant_account_activity",
+        }
+        if set(self.scenario_distribution) != expected_scenarios:
+            raise ValueError("transaction scenario distribution must define the seven specified scenarios")
+        required_types = {
+            "Transfer",
+            "Cash withdrawal",
+            "Cash deposit",
+            "Card payment",
+            "Direct debit",
+            "Other",
+        }
+        if not required_types.issubset(self.transaction_type_distribution):
+            raise ValueError("transaction type distribution must include every specified type")
+        if self.domestic_country_code == self.geographic_change_country_code:
+            raise ValueError("geographic change country must differ from the domestic country")
+        if self.geographic_change_country_code not in self.counterparty_country_distribution:
+            raise ValueError("geographic change country must be in the counterparty country distribution")
+        if self.preferred_counterparty_count > self.counterparty_registry_size:
+            raise ValueError("preferred counterparties cannot exceed registry size")
+        if self.cash_deposit_count_per_sequence >= self.cash_sequence_size:
+            raise ValueError("cash sequence must include at least one withdrawal")
+        if (
+            self.structuring_transaction_cap_gbp * self.structuring_sequence_size
+            < self.structuring_aggregate_min_gbp
+        ):
+            raise ValueError("structuring sequence cannot reach its aggregate minimum")
+        return self
+
+
+class MonitoringRuleSetting(StrictConfigModel):
+    """One synthetic rule definition stored in monitoring_rules.csv."""
+
+    rule_id: str = Field(pattern=r"^RULE\d{3}$")
+    rule_name: str = Field(min_length=1)
+    rule_category: Literal["value", "velocity", "cash", "geography", "dormancy", "other"]
+    rule_description: str = Field(min_length=1)
+    threshold_value: float = Field(gt=0)
+    threshold_unit: Literal["GBP", "count", "minutes", "days", "ratio", "multiple", "countries"]
+    lookback_period_hours: int = Field(ge=0)
+    severity: Literal["Low", "Medium", "High", "Critical"]
+    active_flag: bool
+    effective_from: date
+    effective_to: date | None = None
+
+    @model_validator(mode="after")
+    def effective_dates_are_ordered(self) -> "MonitoringRuleSetting":
+        if self.effective_to is not None and self.effective_to < self.effective_from:
+            raise ValueError("rule effective_to must be on or after effective_from")
+        return self
+
+
 class GenerationConfig(StrictConfigModel):
     """Validated settings shared by generation and validation functions."""
 
@@ -305,6 +406,8 @@ class GenerationConfig(StrictConfigModel):
     customer_generation: CustomerGenerationSettings
     loan_generation: LoanGenerationSettings
     repayment_generation: RepaymentGenerationSettings
+    transaction_generation: TransactionGenerationSettings
+    monitoring_rules: list[MonitoringRuleSetting]
 
     @model_validator(mode="after")
     def loan_allocation_matches_target(self) -> "GenerationConfig":
@@ -320,6 +423,14 @@ class GenerationConfig(StrictConfigModel):
             raise ValueError(
                 "customer loan count distribution does not reconcile to the loan target"
             )
+        rule_ids = [rule.rule_id for rule in self.monitoring_rules]
+        expected_rule_ids = [f"RULE{index:03d}" for index in range(1, 16)]
+        if len(self.monitoring_rules) != self.record_targets.monitoring_rules:
+            raise ValueError(
+                "monitoring rule definitions must match the configured rule target"
+            )
+        if rule_ids != expected_rule_ids:
+            raise ValueError("monitoring rules must define RULE001 through RULE015 in order")
         return self
 
 
