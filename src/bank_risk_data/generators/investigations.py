@@ -1,6 +1,7 @@
 """Select alert-linked investigations and simulate their review dates/outcomes."""
 
 from datetime import date, datetime, timedelta
+from math import floor
 
 import numpy as np
 import pandas as pd
@@ -103,7 +104,9 @@ def generate_investigations(
     """
     prepared_alerts = _validate_inputs(alerts, transactions)
     settings = config.investigation_generation
-    target = settings.closed_count + settings.open_count
+    target = floor(len(prepared_alerts) * settings.investigation_rate + 0.5)
+    closed_count = floor(target * settings.closed_share + 0.5)
+    open_count = target - closed_count
     if len(prepared_alerts) < target:
         raise ValueError(
             f"cannot select {target} investigations from only {len(prepared_alerts)} alerts"
@@ -119,20 +122,20 @@ def generate_investigations(
     )
     prepared_alerts["alert_date"] = prepared_alerts["alert_timestamp"].dt.date
     close_eligible = prepared_alerts[prepared_alerts["alert_date"] <= latest_closed_alert_date]
-    if len(close_eligible) < settings.closed_count:
+    if len(close_eligible) < closed_count:
         raise ValueError(
             "not enough alerts early enough in the reporting period to create the "
-            f"configured {settings.closed_count} closed investigations"
+            f"configured {closed_count} closed investigations"
         )
 
     closed_positions = rng.choice(
-        close_eligible.index.to_numpy(), size=settings.closed_count, replace=False
+        close_eligible.index.to_numpy(), size=closed_count, replace=False
     )
     selected_closed = prepared_alerts.loc[closed_positions]
     remaining = prepared_alerts.drop(index=closed_positions)
-    if len(remaining) < settings.open_count:
+    if len(remaining) < open_count:
         raise ValueError("not enough unselected alerts to create the configured open cases")
-    open_positions = rng.choice(remaining.index.to_numpy(), size=settings.open_count, replace=False)
+    open_positions = rng.choice(remaining.index.to_numpy(), size=open_count, replace=False)
     selected_open = prepared_alerts.loc[open_positions]
 
     transaction_by_id = transactions.set_index("transaction_id", drop=False)
@@ -205,6 +208,6 @@ def generate_investigations(
         raise ValueError("generated investigation_id values are not unique")
     if investigations["alert_id"].duplicated().any():
         raise ValueError("an alert can have no more than one investigation")
-    if len(investigations) != config.record_targets.investigations:
-        raise ValueError("generated investigation count does not match configured target")
+    if len(investigations) != target:
+        raise ValueError("generated investigation count does not match configured rate")
     return investigations

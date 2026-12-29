@@ -59,9 +59,9 @@ def test_alerts_have_expected_schema_and_actual_rule_links(generated_alert_stage
     ]
     assert triggered["amount"].ge(threshold).all()
 
-    # This stage reports actual matches. The later validation/reporting stage
-    # owns target-range failure; rule thresholds are not silently tuned here.
-    assert len(alerts) > 0
+    # With seed 42, this is the full rule-evaluation result, not a count quota.
+    assert len(alerts) == 14_270
+    assert not alerts.duplicated(["transaction_id", "rule_id"]).any()
 
 
 def test_generation_scenario_is_not_used_as_a_rule_input(generated_alert_stage):
@@ -112,12 +112,23 @@ def test_investigations_have_target_counts_and_reconcile_to_alerts(generated_ale
     settings = config.investigation_generation
 
     assert investigations.columns.tolist() == INVESTIGATION_COLUMNS
-    assert len(investigations) == config.record_targets.investigations
+    expected_total = int(
+        np.floor(
+            len(stage.alerts) * config.investigation_generation.investigation_rate + 0.5
+        )
+    )
+    expected_closed = int(
+        np.floor(
+            expected_total * config.investigation_generation.closed_share + 0.5
+        )
+    )
+    expected_open = expected_total - expected_closed
+    assert len(investigations) == expected_total
     assert investigations["investigation_id"].is_unique
     assert investigations["alert_id"].is_unique
     assert investigations["alert_id"].isin(stage.alerts["alert_id"]).all()
-    assert investigations["investigation_status"].eq("Closed").sum() == settings.closed_count
-    assert investigations["investigation_status"].ne("Closed").sum() == settings.open_count
+    assert investigations["investigation_status"].eq("Closed").sum() == expected_closed
+    assert investigations["investigation_status"].ne("Closed").sum() == expected_open
 
     closed = investigations["investigation_status"].eq("Closed")
     assert investigations.loc[closed, "investigation_closed_date"].notna().all()

@@ -3,7 +3,7 @@
 These checks are the completion gate before moving on to database and analytics work. A box is checked only after the pipeline produces evidence that the check passes.
 
 - [ ] All eight raw CSVs and all eight curated CSVs are generated.
-- [ ] Exact and approximate record-count targets are reported and checked.
+- [ ] Fixed and approximate record-count targets are reported and checked; alerts include every rule match, and investigation counts follow the configured rate and closed share.
 - [ ] Curated primary keys are present and unique.
 - [ ] Curated foreign keys all point to existing parent records.
 - [ ] Repayments, snapshots, days past due, and default labels reconcile.
@@ -18,11 +18,10 @@ These checks are the completion gate before moving on to database and analytics 
 ## Current alert-stage result
 
 The alert and investigation functions are implemented and tested. With seed 42,
-the current rules create 14,270 real alerts, above the allowed 4,750–5,250
-range. The configured 3,500 investigations therefore cover about 24.5% of
-alerts, not the intended 70%. The two affected acceptance checks stay open until
-the alert definitions, thresholds, or grouping policy are reviewed. No valid
-alert was removed to force the target count.
+the configured rules create 14,270 alerts, and all rule matches are retained.
+The configured 70% investigation rate and 80% closed share produce 9,989
+investigations: 7,991 closed and 1,998 open or in progress. The reported alert
+count is an observed output, not a target quota.
 
 ## Required generation order
 

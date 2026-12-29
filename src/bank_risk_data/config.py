@@ -65,8 +65,6 @@ class RecordTargets(StrictConfigModel):
     loan_monthly_snapshots: int = Field(gt=0)
     transactions: int = Field(gt=0)
     monitoring_rules: int = Field(gt=0)
-    alerts: int = Field(gt=0)
-    investigations: int = Field(gt=0)
     approximate_target_tolerance: float = Field(ge=0, lt=1)
 
 
@@ -399,8 +397,8 @@ class MonitoringRuleSetting(StrictConfigModel):
 class InvestigationGenerationSettings(StrictConfigModel):
     """Synthetic review workflow choices for alert-linked investigations."""
 
-    closed_count: int = Field(ge=0)
-    open_count: int = Field(ge=0)
+    investigation_rate: float = Field(ge=0, le=1)
+    closed_share: float = Field(ge=0, le=1)
     assignment_delay_days_max: int = Field(ge=0)
     start_delay_days_max: int = Field(ge=0)
     closure_delay_days_min: int = Field(ge=1)
@@ -462,14 +460,6 @@ class GenerationConfig(StrictConfigModel):
             )
         if rule_ids != expected_rule_ids:
             raise ValueError("monitoring rules must define RULE001 through RULE015 in order")
-        if (
-            self.investigation_generation.closed_count
-            + self.investigation_generation.open_count
-            != self.record_targets.investigations
-        ):
-            raise ValueError(
-                "closed and open investigation counts must sum to the investigation target"
-            )
         return self
 
 

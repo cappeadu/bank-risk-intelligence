@@ -18,6 +18,8 @@ def test_loads_project_configuration():
     assert config.record_targets.customers == 5_000
     assert config.record_targets.loans == 10_000
     assert config.record_targets.approximate_target_tolerance == 0.05
+    assert config.investigation_generation.investigation_rate == 0.70
+    assert config.investigation_generation.closed_share == 0.80
 
 
 def test_rejects_dates_when_reporting_period_is_reversed(tmp_path):

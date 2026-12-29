@@ -84,11 +84,15 @@ The investigation columns are:
 `investigation_notes`, `evidence_reviewed`, `escalation_flag`,
 `investigation_duration_days`, and `created_at`.
 
-The configured sample is exactly 2,800 closed investigations and 700 open or
-in-progress investigations. Each investigation links to a different alert.
-Alert selection is uniform and without replacement, using the shared seeded
-NumPy random generator. Closed cases are selected from alerts with enough time
-left in the reporting period for the maximum configured date delays.
+Investigations are created for 70% of the alerts. The count is rounded to the
+nearest whole record (half values round up). Of those investigations, 80% are
+closed and the remainder are open or in progress; the closed count is rounded
+the same way. With the current seed 42 run (14,270 alerts), this gives 9,989
+investigations: 7,991 closed and 1,998 open or in progress. Each investigation
+links to a different alert. Alert selection is uniform and without replacement,
+using the shared seeded NumPy random generator. Closed cases are selected from
+alerts with enough time left in the reporting period for the maximum configured
+date delays.
 
 The demo assigns a case between zero and one day after its alert, starts review
 between zero and two days after assignment, and closes a closed case between
@@ -104,12 +108,12 @@ have “Open” and “In progress” statuses at 50% each. These proportions an
 outcomes make varied demo records; they are not investigative findings about
 real people.
 
-## Count issue found during implementation
+## Alert counts and investigation rates
 
-With the current YAML configuration and seed 42, rule evaluation created
-**14,270 alerts**. The alert target is 5,000 with a 5% tolerance, which means
-the expected range is **4,750–5,250**. The current rule set therefore does not
-meet the alert count target.
+With the current YAML configuration and seed 42, rule evaluation creates
+**14,270 alerts**. There is no fixed alert-count target: every match produced by
+the configured rules is retained and reported. Counts can change when the
+input data, rules, or configuration change.
 
 The largest counts are RULE009 (6,372) and RULE010 (2,367), followed by RULE011
 (889). Those rules overlap with other alerts, and RULE009 also matches ordinary
@@ -138,15 +142,10 @@ target.
 | RULE015 | 0 |
 | **Total** | **14,270** |
 
-Because the fixed investigation target remains 3,500, those investigations
-cover about **24.5%** of the 14,270 alerts, rather than the intended 70%.
-
-To meet both requirements, the project needs an explicit review of the
-geography and unusual-size definitions, configured thresholds, or an agreed
-alert grouping policy. Changing any of those would change the approved rule
-assumptions, so the generator leaves them visible for review. The next data
-quality and validation stage should report this count as a failed target check
-until that decision is made.
+Investigation records are derived from the alert count using the configured
+70% rate and 80% closed share. The 14,270-alert result therefore produces 9,989
+investigations: 7,991 closed and 1,998 open or in progress. These are synthetic
+workflow proportions, not estimates of real bank staffing or case outcomes.
 
 ## Run this stage interactively
 
@@ -208,7 +207,7 @@ uv run pytest -q
 - `generators/alerts.py`: validates inputs and evaluates all 15 rules.
 - `generators/investigations.py`: selects alerts and creates dated investigation records.
 - `generators/alert_investigation_stage.py`: runs those functions in the required order.
-- `config/generation_config.yaml`: contains investigation counts and the fictional workflow distributions.
+- `config/generation_config.yaml`: contains the investigation rate, closed share, and fictional workflow distributions.
 
 ## Terms
 

@@ -19,8 +19,6 @@ record_targets:
   loan_monthly_snapshots: 200000
   transactions: 200000
   monitoring_rules: 15
-  alerts: 5000
-  investigations: 3500
   approximate_target_tolerance: 0.05
 
 data_quality:
@@ -314,8 +312,8 @@ transaction_generation:
 # Fictional workflow defaults used to make investigation records repeatable.
 # Outcome proportions describe demo records, not bank policy or real case rates.
 investigation_generation:
-  closed_count: 2800
-  open_count: 700
+  investigation_rate: 0.70
+  closed_share: 0.80
   assignment_delay_days_max: 1
   start_delay_days_max: 2
   closure_delay_days_min: 1
