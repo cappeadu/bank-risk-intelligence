@@ -10,4 +10,6 @@ Planned guides:
 - How to install project dependencies and run the generator and tests with `uv`.
 - How raw defects are handled and how to read the generated reports.
 
+The [acceptance checklist](acceptance-checklist.md) records the project-wide completion checks and required dataset generation order.
+
 All generated records are fictional. Generated CSVs and reports are kept out of Git by the project `.gitignore`; the folders remain in the repository so the output locations are clear.

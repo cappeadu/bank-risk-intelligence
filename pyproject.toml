@@ -5,6 +5,7 @@ description = "Reproducible synthetic banking risk and financial crime datasets"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "numpy>=2,<3",
     "pandas>=2.2,<4",
     "pydantic>=2.8,<3",
     "pyyaml>=6,<7",

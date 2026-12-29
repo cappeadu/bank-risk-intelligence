@@ -28,3 +28,189 @@ data_quality:
   missing_income_rate: 0.02
   duplicate_transaction_rate: 0.001
   invalid_customer_reference_rate: 0.0005
+
+customer_generation:
+  age_bands:
+    - min_age: 18
+      max_age: 24
+      share: 0.10
+    - min_age: 25
+      max_age: 34
+      share: 0.20
+    - min_age: 35
+      max_age: 44
+      share: 0.22
+    - min_age: 45
+      max_age: 54
+      share: 0.20
+    - min_age: 55
+      max_age: 64
+      share: 0.15
+    - min_age: 65
+      max_age: 74
+      share: 0.09
+    - min_age: 75
+      max_age: 85
+      share: 0.04
+  gender_distribution:
+    Female: 0.48
+    Male: 0.48
+    Non-binary: 0.01
+    Undisclosed: 0.03
+  regions:
+    - East Midlands
+    - East of England
+    - London
+    - North East
+    - North West
+    - South East
+    - South West
+    - West Midlands
+    - Yorkshire and the Humber
+    - Scotland
+    - Wales
+    - Northern Ireland
+  region_codes:
+    East Midlands: R01
+    East of England: R02
+    London: R03
+    North East: R04
+    North West: R05
+    South East: R06
+    South West: R07
+    West Midlands: R08
+    Yorkshire and the Humber: R09
+    Scotland: R10
+    Wales: R11
+    Northern Ireland: R12
+  postcode_area_prefix: SYN
+  employment_distribution:
+    Employed: 0.62
+    Self-employed: 0.12
+    Unemployed: 0.08
+    Retired: 0.12
+    Student: 0.06
+  occupation_groups:
+    Employed:
+      - Professional
+      - Administrative
+      - Retail and hospitality
+      - Skilled trades
+      - Public services
+    Self-employed:
+      - Professional services
+      - Trades
+      - Retail and services
+    Unemployed:
+      - Not currently employed
+    Retired:
+      - Retired
+    Student:
+      - Student
+  income_medians_by_employment:
+    Employed: 35000
+    Self-employed: 40000
+    Unemployed: 12000
+    Retired: 22000
+    Student: 8000
+  income_lognormal_sigma: 0.55
+  income_cap: 250000
+  mass_affluent_min_income: 75000
+  kyc_distribution:
+    Complete: 0.90
+    Pending: 0.04
+    Expired: 0.03
+    Review required: 0.03
+  pep_rate: 0.01
+  sanctions_distribution:
+    Clear: 0.98
+    Potential match: 0.01
+    Review required: 0.01
+  customer_status_distribution:
+    Active: 0.90
+    Dormant: 0.08
+    Closed: 0.02
+  onboarding_channel_distribution:
+    Mobile: 0.50
+    Online: 0.30
+    Branch: 0.15
+    Intermediary: 0.05
+  customer_since_policy: uniform_between_adulthood_and_reporting_end
+  risk_rating:
+    non_complete_kyc_points: 2
+    non_clear_screening_points: 3
+    dormant_customer_points: 1
+    medium_min_points: 1
+    medium_max_points: 2
+    high_min_points: 3
+
+loan_generation:
+  customer_loan_count_distribution:
+    - loan_count: 0
+      share: 0.05
+    - loan_count: 1
+      share: 0.40
+    - loan_count: 2
+      share: 0.35
+    - loan_count: 3
+      share: 0.15
+    - loan_count: 9
+      share: 0.05
+  customer_selection_income_offset: 5000
+  customer_selection_income_reference: 40000
+  customer_selection_weight_min: 0.75
+  customer_selection_weight_max: 1.5
+  amount_income_reference: 35000
+  amount_income_weight_min: 0.6
+  amount_income_weight_max: 1.5
+  amount_lognormal_sigma: 0.55
+  products:
+    - key: credit_builder
+      label: Credit-builder loan
+      share: 0.10
+      amount_median: 1500
+      amount_min: 500
+      amount_max: 5000
+      apr_min: 12
+      apr_max: 35
+      income_assignment_exponent: -1
+      purpose_distribution:
+        Credit building: 1.0
+    - key: auto
+      label: Auto loan
+      share: 0.25
+      amount_median: 12000
+      amount_min: 1000
+      amount_max: 30000
+      apr_min: 4
+      apr_max: 20
+      income_assignment_exponent: 1
+      purpose_distribution:
+        Vehicle: 1.0
+    - key: personal
+      label: Personal loan
+      share: 0.65
+      amount_median: 8000
+      amount_min: 500
+      amount_max: 30000
+      apr_min: 5
+      apr_max: 25
+      income_assignment_exponent: 1
+      purpose_distribution:
+        Home improvement: 0.30
+        Debt consolidation: 0.25
+        Major purchase: 0.30
+        Other: 0.15
+  terms:
+    - months: 12
+      share: 0.15
+    - months: 24
+      share: 0.20
+    - months: 36
+      share: 0.30
+    - months: 48
+      share: 0.20
+    - months: 60
+      share: 0.15
+  term_income_weighting_power: 1.0
+  origination_policy: uniform_after_customer_since

@@ -1,0 +1,309 @@
+"""Load and validate the synthetic data generation configuration."""
+
+from datetime import date
+from math import isclose, isfinite
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
+
+
+def _validate_distribution(weights: dict[str, float]) -> dict[str, float]:
+    if not weights:
+        raise ValueError("distribution must contain at least one category")
+    if any(not isfinite(weight) or weight < 0 for weight in weights.values()):
+        raise ValueError("distribution weights must be finite and non-negative")
+    if not isclose(sum(weights.values()), 1.0, abs_tol=1e-8):
+        raise ValueError("distribution weights must sum to 1.0")
+    return weights
+
+
+class StrictConfigModel(BaseModel):
+    """Base model that rejects misspelled settings and blocks reassignment."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class ProjectSettings(StrictConfigModel):
+    name: str = Field(min_length=1)
+    institution: str = Field(min_length=1)
+    currency: Literal["GBP"]
+    random_seed: int = Field(ge=0)
+
+
+class GenerationDates(StrictConfigModel):
+    reporting_start: date
+    reporting_end: date
+    loan_origination_start: date
+    loan_origination_end: date
+    snapshot_frequency: Literal["monthly"]
+    snapshot_day: Literal["month_end"]
+
+    @model_validator(mode="after")
+    def dates_are_ordered(self) -> "GenerationDates":
+        if self.reporting_start > self.reporting_end:
+            raise ValueError("reporting_start must be on or before reporting_end")
+        if self.loan_origination_start > self.loan_origination_end:
+            raise ValueError(
+                "loan_origination_start must be on or before loan_origination_end"
+            )
+        return self
+
+
+class RecordTargets(StrictConfigModel):
+    customers: int = Field(gt=0)
+    loans: int = Field(gt=0)
+    repayments: int = Field(gt=0)
+    loan_monthly_snapshots: int = Field(gt=0)
+    transactions: int = Field(gt=0)
+    monitoring_rules: int = Field(gt=0)
+    alerts: int = Field(gt=0)
+    investigations: int = Field(gt=0)
+    approximate_target_tolerance: float = Field(ge=0, lt=1)
+
+
+class DataQualityRates(StrictConfigModel):
+    missing_employment_rate: float = Field(ge=0, le=1)
+    missing_income_rate: float = Field(ge=0, le=1)
+    duplicate_transaction_rate: float = Field(ge=0, le=1)
+    invalid_customer_reference_rate: float = Field(ge=0, le=1)
+
+
+class AgeBand(StrictConfigModel):
+    min_age: int = Field(ge=18)
+    max_age: int = Field(le=85)
+    share: float = Field(gt=0, le=1)
+
+    @model_validator(mode="after")
+    def age_range_is_valid(self) -> "AgeBand":
+        if self.min_age > self.max_age:
+            raise ValueError("min_age must be on or below max_age")
+        return self
+
+
+class RiskRatingSettings(StrictConfigModel):
+    non_complete_kyc_points: int = Field(ge=0)
+    non_clear_screening_points: int = Field(ge=0)
+    dormant_customer_points: int = Field(ge=0)
+    medium_min_points: int = Field(ge=0)
+    medium_max_points: int = Field(ge=0)
+    high_min_points: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def score_bands_are_ordered(self) -> "RiskRatingSettings":
+        if self.medium_min_points > self.medium_max_points:
+            raise ValueError("medium risk score bounds are reversed")
+        if self.high_min_points != self.medium_max_points + 1:
+            raise ValueError("high_min_points must follow medium_max_points")
+        return self
+
+
+class CustomerGenerationSettings(StrictConfigModel):
+    age_bands: list[AgeBand]
+    gender_distribution: dict[str, float]
+    regions: list[str] = Field(min_length=12, max_length=12)
+    region_codes: dict[str, str]
+    postcode_area_prefix: str = Field(min_length=1)
+    employment_distribution: dict[str, float]
+    occupation_groups: dict[str, list[str]]
+    income_medians_by_employment: dict[str, float]
+    income_lognormal_sigma: float = Field(gt=0)
+    income_cap: float = Field(gt=0)
+    mass_affluent_min_income: float = Field(gt=0)
+    kyc_distribution: dict[str, float]
+    pep_rate: float = Field(ge=0, le=1)
+    sanctions_distribution: dict[str, float]
+    customer_status_distribution: dict[str, float]
+    onboarding_channel_distribution: dict[str, float]
+    customer_since_policy: Literal["uniform_between_adulthood_and_reporting_end"]
+    risk_rating: RiskRatingSettings
+
+    @field_validator(
+        "gender_distribution",
+        "employment_distribution",
+        "kyc_distribution",
+        "sanctions_distribution",
+        "customer_status_distribution",
+        "onboarding_channel_distribution",
+    )
+    @classmethod
+    def distributions_sum_to_one(cls, weights: dict[str, float]) -> dict[str, float]:
+        return _validate_distribution(weights)
+
+    @model_validator(mode="after")
+    def customer_settings_are_consistent(self) -> "CustomerGenerationSettings":
+        if not self.age_bands:
+            raise ValueError("at least one age band is required")
+        if not isclose(sum(band.share for band in self.age_bands), 1.0, abs_tol=1e-8):
+            raise ValueError("age band shares must sum to 1.0")
+        ordered_bands = sorted(self.age_bands, key=lambda band: band.min_age)
+        if ordered_bands[0].min_age != 18 or ordered_bands[-1].max_age != 85:
+            raise ValueError("age bands must cover the agreed range from 18 through 85")
+        for previous, current in zip(ordered_bands, ordered_bands[1:]):
+            if current.min_age != previous.max_age + 1:
+                raise ValueError("age bands must be consecutive and must not overlap")
+        if len(self.regions) == 0 or len(set(self.regions)) != len(self.regions):
+            raise ValueError("regions must be a non-empty list without duplicates")
+        if set(self.region_codes) != set(self.regions):
+            raise ValueError("region_codes must contain exactly the configured regions")
+        if len(set(self.region_codes.values())) != len(self.region_codes):
+            raise ValueError("region codes must be unique")
+        if set(self.occupation_groups) != set(self.employment_distribution):
+            raise ValueError("occupation_groups must match employment categories")
+        if set(self.income_medians_by_employment) != set(self.employment_distribution):
+            raise ValueError("income medians must match employment categories")
+        if any(not groups for groups in self.occupation_groups.values()):
+            raise ValueError("each employment category needs an occupation group")
+        if any(value <= 0 for value in self.income_medians_by_employment.values()):
+            raise ValueError("income medians must be positive")
+        return self
+
+
+class LoanCountShare(StrictConfigModel):
+    loan_count: int = Field(ge=0)
+    share: float = Field(ge=0, le=1)
+
+
+class LoanProductSettings(StrictConfigModel):
+    key: str = Field(min_length=1)
+    label: str = Field(min_length=1)
+    share: float = Field(gt=0, le=1)
+    amount_median: float = Field(gt=0)
+    amount_min: float = Field(gt=0)
+    amount_max: float = Field(gt=0)
+    apr_min: float = Field(gt=0)
+    apr_max: float = Field(gt=0)
+    income_assignment_exponent: float
+    purpose_distribution: dict[str, float]
+
+    @field_validator("purpose_distribution")
+    @classmethod
+    def purposes_sum_to_one(cls, weights: dict[str, float]) -> dict[str, float]:
+        return _validate_distribution(weights)
+
+    @model_validator(mode="after")
+    def product_values_are_ordered(self) -> "LoanProductSettings":
+        if not self.amount_min <= self.amount_median <= self.amount_max:
+            raise ValueError("product amount median must be within its amount range")
+        if self.apr_min > self.apr_max:
+            raise ValueError("apr_min must be on or below apr_max")
+        return self
+
+
+class LoanTermShare(StrictConfigModel):
+    months: int = Field(gt=0)
+    share: float = Field(gt=0, le=1)
+
+
+class LoanGenerationSettings(StrictConfigModel):
+    customer_loan_count_distribution: list[LoanCountShare]
+    customer_selection_income_offset: float = Field(ge=0)
+    customer_selection_income_reference: float = Field(gt=0)
+    customer_selection_weight_min: float = Field(gt=0)
+    customer_selection_weight_max: float = Field(gt=0)
+    amount_income_reference: float = Field(gt=0)
+    amount_income_weight_min: float = Field(gt=0)
+    amount_income_weight_max: float = Field(gt=0)
+    amount_lognormal_sigma: float = Field(gt=0)
+    products: list[LoanProductSettings]
+    terms: list[LoanTermShare]
+    term_income_weighting_power: float = Field(ge=0)
+    origination_policy: Literal["uniform_after_customer_since"]
+
+    @model_validator(mode="after")
+    def loan_settings_are_consistent(self) -> "LoanGenerationSettings":
+        if not self.customer_loan_count_distribution:
+            raise ValueError("customer loan count distribution cannot be empty")
+        if len(
+            {item.loan_count for item in self.customer_loan_count_distribution}
+        ) != len(self.customer_loan_count_distribution):
+            raise ValueError("customer loan count values must be unique")
+        if not isclose(
+            sum(item.share for item in self.customer_loan_count_distribution),
+            1.0,
+            abs_tol=1e-8,
+        ):
+            raise ValueError("customer loan count shares must sum to 1.0")
+        if not self.products or not isclose(
+            sum(product.share for product in self.products), 1.0, abs_tol=1e-8
+        ):
+            raise ValueError("loan product shares must sum to 1.0")
+        if len({product.key for product in self.products}) != len(self.products):
+            raise ValueError("loan product keys must be unique")
+        if not self.terms or not isclose(
+            sum(term.share for term in self.terms), 1.0, abs_tol=1e-8
+        ):
+            raise ValueError("loan term shares must sum to 1.0")
+        if len({term.months for term in self.terms}) != len(self.terms):
+            raise ValueError("loan terms must be unique")
+        if self.customer_selection_weight_min > self.customer_selection_weight_max:
+            raise ValueError("customer selection weight bounds are reversed")
+        if self.amount_income_weight_min > self.amount_income_weight_max:
+            raise ValueError("amount income weight bounds are reversed")
+        return self
+
+
+class GenerationConfig(StrictConfigModel):
+    """Validated settings shared by generation and validation functions."""
+
+    project: ProjectSettings
+    dates: GenerationDates
+    record_targets: RecordTargets
+    data_quality: DataQualityRates
+    customer_generation: CustomerGenerationSettings
+    loan_generation: LoanGenerationSettings
+
+    @model_validator(mode="after")
+    def loan_allocation_matches_target(self) -> "GenerationConfig":
+        expected_loan_count = sum(
+            item.loan_count * item.share * self.record_targets.customers
+            for item in self.loan_generation.customer_loan_count_distribution
+        )
+        if not isclose(
+            expected_loan_count,
+            self.record_targets.loans,
+            abs_tol=0.5,
+        ):
+            raise ValueError(
+                "customer loan count distribution does not reconcile to the loan target"
+            )
+        return self
+
+
+def load_generation_config(path: str | Path) -> GenerationConfig:
+    """Read YAML settings and return a validated configuration.
+
+    Args:
+        path: Path to the YAML configuration file.
+
+    Raises:
+        FileNotFoundError: If the requested configuration file does not exist.
+        ValueError: If the YAML is malformed or does not match the config schema.
+    """
+    config_path = Path(path)
+
+    try:
+        with config_path.open("r", encoding="utf-8") as config_file:
+            raw_config = yaml.safe_load(config_file)
+    except FileNotFoundError:
+        raise FileNotFoundError(
+            f"Generation configuration file not found: {config_path}"
+        ) from None
+    except yaml.YAMLError as error:
+        raise ValueError(f"Could not parse YAML configuration at {config_path}") from error
+
+    if not isinstance(raw_config, dict):
+        raise ValueError(f"Configuration at {config_path} must contain a YAML mapping")
+
+    try:
+        return GenerationConfig.model_validate(raw_config)
+    except ValidationError as error:
+        raise ValueError(f"Invalid generation configuration at {config_path}:\n{error}") from error
