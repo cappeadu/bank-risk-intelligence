@@ -396,6 +396,36 @@ class MonitoringRuleSetting(StrictConfigModel):
         return self
 
 
+class InvestigationGenerationSettings(StrictConfigModel):
+    """Synthetic review workflow choices for alert-linked investigations."""
+
+    closed_count: int = Field(ge=0)
+    open_count: int = Field(ge=0)
+    assignment_delay_days_max: int = Field(ge=0)
+    start_delay_days_max: int = Field(ge=0)
+    closure_delay_days_min: int = Field(ge=1)
+    closure_delay_days_max: int = Field(ge=1)
+    closed_outcome_distribution: dict[str, float]
+    open_status_distribution: dict[str, float]
+
+    @field_validator("closed_outcome_distribution", "open_status_distribution")
+    @classmethod
+    def investigation_distributions_sum_to_one(
+        cls, weights: dict[str, float]
+    ) -> dict[str, float]:
+        return _validate_distribution(weights)
+
+    @model_validator(mode="after")
+    def investigation_settings_are_consistent(self) -> "InvestigationGenerationSettings":
+        if self.closure_delay_days_min > self.closure_delay_days_max:
+            raise ValueError("minimum closure delay cannot exceed maximum closure delay")
+        if set(self.open_status_distribution) != {"Open", "In progress"}:
+            raise ValueError("open investigation status distribution must define Open and In progress")
+        if not self.closed_outcome_distribution:
+            raise ValueError("closed investigations require at least one outcome")
+        return self
+
+
 class GenerationConfig(StrictConfigModel):
     """Validated settings shared by generation and validation functions."""
 
@@ -408,6 +438,7 @@ class GenerationConfig(StrictConfigModel):
     repayment_generation: RepaymentGenerationSettings
     transaction_generation: TransactionGenerationSettings
     monitoring_rules: list[MonitoringRuleSetting]
+    investigation_generation: InvestigationGenerationSettings
 
     @model_validator(mode="after")
     def loan_allocation_matches_target(self) -> "GenerationConfig":
@@ -431,6 +462,14 @@ class GenerationConfig(StrictConfigModel):
             )
         if rule_ids != expected_rule_ids:
             raise ValueError("monitoring rules must define RULE001 through RULE015 in order")
+        if (
+            self.investigation_generation.closed_count
+            + self.investigation_generation.open_count
+            != self.record_targets.investigations
+        ):
+            raise ValueError(
+                "closed and open investigation counts must sum to the investigation target"
+            )
         return self
 
 

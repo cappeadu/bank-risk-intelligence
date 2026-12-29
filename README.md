@@ -56,3 +56,5 @@ By building this project, the goal is to practise relational data design, synthe
 ## Stage 1: synthetic data generator
 
 The first implementation stage creates eight related synthetic banking datasets. The generator and its beginner-friendly specifications, assumptions, terminology, and run instructions will be documented in [`docs/`](docs/README.md). The project uses `uv` to manage Python dependencies and run the generator.
+
+The current stage guides explain [transactions and monitoring rules](docs/transactions-and-monitoring.md) and [alerts and investigations](docs/alerts-and-investigations.md), including how to run the in-memory generators and the alert-count issue found during rule evaluation.

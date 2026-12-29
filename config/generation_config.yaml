@@ -311,6 +311,24 @@ transaction_generation:
   preferred_counterparty_count: 5
   preferred_counterparty_share: 0.85
 
+# Fictional workflow defaults used to make investigation records repeatable.
+# Outcome proportions describe demo records, not bank policy or real case rates.
+investigation_generation:
+  closed_count: 2800
+  open_count: 700
+  assignment_delay_days_max: 1
+  start_delay_days_max: 2
+  closure_delay_days_min: 1
+  closure_delay_days_max: 60
+  closed_outcome_distribution:
+    No concern identified: 0.65
+    Continued monitoring: 0.20
+    Escalated: 0.10
+    Inconclusive: 0.05
+  open_status_distribution:
+    Open: 0.50
+    In progress: 0.50
+
 # Rule thresholds and severities are fictional demonstration values only.
 monitoring_rules:
   - rule_id: RULE001
