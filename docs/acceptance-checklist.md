@@ -2,26 +2,28 @@
 
 These checks are the completion gate before moving on to database and analytics work. A box is checked only after the pipeline produces evidence that the check passes.
 
-- [ ] All eight raw CSVs and all eight curated CSVs are generated.
-- [ ] Fixed and approximate record-count targets are reported and checked; alerts include every rule match, and investigation counts follow the configured rate and closed share.
-- [ ] Curated primary keys are present and unique.
-- [ ] Curated foreign keys all point to existing parent records.
-- [ ] Repayments, snapshots, days past due, and default labels reconcile.
-- [ ] Normal and deliberately unusual transaction scenarios are present in the configured proportions.
+- [x] All eight raw CSVs and all eight curated CSVs are generated.
+- [x] Fixed and approximate record-count targets are reported and checked; alerts include every rule match, and investigation counts follow the configured rate and closed share.
+- [x] Curated primary keys are present and unique.
+- [x] Curated foreign keys all point to existing parent records.
+- [x] Repayments, snapshots, days past due, and default labels reconcile.
+- [x] Normal and deliberately unusual transaction scenarios are present in the configured proportions.
 - [x] Every generated alert is linked to a rule that actually triggered.
-- [ ] Investigation selection, closure status, and dates reconcile to the alerts.
-- [ ] All four raw data-quality defects are detectable.
-- [ ] Curated datasets pass the required integrity checks.
-- [ ] Re-running with seed 42 reproduces the same outputs.
+- [x] Investigation selection, closure status, and dates reconcile to the alerts.
+- [x] All four raw data-quality defects are detectable.
+- [x] Curated datasets pass the required integrity checks.
+- [x] Re-running with seed 42 reproduces the same outputs.
 - [ ] The data dictionary, generation guide, and validation reports are produced and documented.
 
 ## Current alert-stage result
 
-The alert and investigation functions are implemented and tested. With seed 42,
-the configured rules create 14,270 alerts, and all rule matches are retained.
-The configured 70% investigation rate and 80% closed share produce 9,989
-investigations: 7,991 closed and 1,998 open or in progress. The reported alert
-count is an observed output, not a target quota.
+The current generated files were checked with the validation pipeline. With
+seed 42, the configured rules create 14,130 alerts, and all rule matches are
+retained. The configured 70% investigation rate and 80% closed share produce
+9,891 investigations: 7,913 closed and 1,978 open or in progress. The alert
+count is an observed rule-evaluation result, not a target quota. See
+`data/reports/validation_report.json` and `data/reports/generation_summary.json`
+for the report from the latest local run.
 
 ## Required generation order
 

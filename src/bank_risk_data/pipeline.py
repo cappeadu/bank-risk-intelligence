@@ -114,8 +114,8 @@ def generate_raw_and_curated_datasets(
 
     Data-quality injection uses a deterministic seed stream derived from the
     configured project seed, leaving the generated source datasets unchanged.
-    This function writes CSVs but does not yet create validation or quality
-    report files; those are part of the next stage.
+    It also writes validation, data-quality, and generation-summary reports.
+    A failed check is recorded to disk before the pipeline raises an error.
     """
     if not isinstance(config, GenerationConfig):
         raise TypeError("config must be a validated GenerationConfig instance")
@@ -132,4 +132,34 @@ def generate_raw_and_curated_datasets(
     result = curate_datasets(raw)
     written = write_curation_outputs(result, output_root)
     logger.info("Wrote raw and curated datasets: %s", written)
+    validate_and_report_existing_outputs(config, output_root)
     return result
+
+
+def validate_and_report_existing_outputs(
+    config: GenerationConfig,
+    output_root: str | Path = "data",
+) -> "ReportBundle":
+    """Validate previously generated CSVs and write the three reports.
+
+    This is useful after the raw and curated files already exist. Reports are
+    written before a failed validation raises an error.
+    """
+    if not isinstance(config, GenerationConfig):
+        raise TypeError("config must be a validated GenerationConfig instance")
+    from bank_risk_data.outputs import load_curation_outputs
+    from bank_risk_data.reporting import ReportBundle, build_reports, write_reports
+
+    result = load_curation_outputs(output_root)
+    reports = build_reports(result, config, output_root)
+    report_paths = write_reports(reports, Path(output_root) / "reports")
+    logger.info("Wrote data-generation reports: %s", report_paths)
+    failures = reports.validation.failed_checks
+    if reports.data_quality.overall_status == "failed" or failures:
+        failed_ids = [check.check_id for check in failures]
+        raise ValueError(
+            "data-generation validation failed; review "
+            f"{report_paths['validation_report.json']} and "
+            f"{report_paths['data_quality_report.json']} (checks: {failed_ids})"
+        )
+    return reports

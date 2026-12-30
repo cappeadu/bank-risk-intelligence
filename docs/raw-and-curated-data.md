@@ -86,6 +86,36 @@ data, and writes CSVs under `data/`. Use a different output folder by passing
 it as the second argument, for example
 `generate_raw_and_curated_datasets(config, "./sample-output")`.
 
-This stage does not yet produce the validation report, data-quality report,
-data dictionary, or generation summary. Those are the next implementation
-stage.
+If the raw and curated CSV files already exist, generate or refresh only the
+reports without rerunning the generators:
+
+```python
+from bank_risk_data.pipeline import validate_and_report_existing_outputs
+
+reports = validate_and_report_existing_outputs(config)
+print(reports.validation.overall_status)
+```
+
+Run the focused report tests with:
+
+```powershell
+uv run pytest -q tests/data_generation/test_validation_reports.py
+```
+
+After curation, the same command also writes these reports under
+`data/reports/`:
+
+- `validation_report.json`: primary and foreign keys, dates, counts, loan
+  history/default logic, transaction scenarios, rule-generated alerts, and
+  investigation consistency.
+- `data_quality_report.json`: the four detected defects and how curation
+  handled each one.
+- `generation_summary.json`: the seed, reporting dates, and actual raw,
+  curated, and quarantined row counts.
+
+The repayment count is reported as a warning when it falls outside the
+configured approximate range. This is because repayment rows follow each
+loan's schedule and observable history; the current generated count was
+reviewed and accepted. Other required count and integrity failures are
+recorded in the report and cause the pipeline command to raise an error after
+writing the reports.
