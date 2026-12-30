@@ -15,3 +15,6 @@ data/rejected/*
 !data/rejected/.gitkeep
 data/reports/*
 !data/reports/.gitkeep
+data/*.sqlite
+data/*.sqlite3
+data/*.db

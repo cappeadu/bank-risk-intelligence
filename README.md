@@ -34,9 +34,9 @@ The application can help an analyst investigate and document an alert. It will n
 
 ## Project finish line
 
-The synthetic data generator is complete. The planned first useful version is deliberately bounded: load the curated data into SQLite, answer a defined set of SQL questions, run one baseline credit-risk experiment using data queried from the database, and build a small local alert-review interface. The project is done when those pieces work together and their results and limits are documented. Anomaly models, policy search, an LLM, an API, and hosted deployment are optional additions after that finish line.
+The synthetic data generator is complete, and the curated CSVs can now be loaded into a local SQLite database. The planned first useful version is deliberately bounded: answer a defined set of SQL questions, run one baseline credit-risk experiment using data queried from the database, and build a small local alert-review interface. The project is done when those pieces work together and their results and limits are documented. Anomaly models, policy search, an LLM, an API, and hosted deployment are optional additions after that finish line.
 
-See [Project scope, finish line, and questions to answer](docs/project-scope-and-questions.md) for the proposed work, example business questions, tool choices, and completion checklist. The credit-risk target is loan default, defined for this project as 90 or more days past due. Any future transaction anomaly score will indicate unusualness for review; it will not be presented as a fraud probability.
+See [Project scope, finish line, and questions to answer](docs/project-scope-and-questions.md) for the proposed work, example business questions, tool choices, and completion checklist. Follow the [SQLite database loading guide](docs/database-loading.md) to load the current curated datasets. The credit-risk target is loan default, defined for this project as 90 or more days past due. Any future transaction anomaly score will indicate unusualness for review; it will not be presented as a fraud probability.
 
 ## Learning goals
 

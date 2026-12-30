@@ -137,7 +137,7 @@ guides.
 
 ## Version 1 completion checklist
 
-- [ ] Curated files load into a local SQLite database with documented table
+- [x] Curated files load into a local SQLite database with documented table
   links and checked row counts.
 - [ ] The chosen SQL questions run and their results are explained.
 - [ ] One baseline credit-risk experiment reads its data from the database,
