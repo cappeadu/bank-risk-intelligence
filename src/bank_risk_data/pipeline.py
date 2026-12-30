@@ -1,6 +1,7 @@
 """Coordinate all in-memory synthetic dataset generators in dependency order."""
 
 import logging
+from pathlib import Path
 from typing import ClassVar
 
 import numpy as np
@@ -103,3 +104,32 @@ def generate_all_datasets(config: GenerationConfig) -> GeneratedDatasets:
         {name: len(frame) for name, frame in datasets.as_ordered_dict().items()},
     )
     return datasets
+
+
+def generate_raw_and_curated_datasets(
+    config: GenerationConfig,
+    output_root: str | Path = "data",
+) -> "CurationResult":
+    """Generate, defect, curate, and save all eight synthetic datasets.
+
+    Data-quality injection uses a deterministic seed stream derived from the
+    configured project seed, leaving the generated source datasets unchanged.
+    This function writes CSVs but does not yet create validation or quality
+    report files; those are part of the next stage.
+    """
+    if not isinstance(config, GenerationConfig):
+        raise TypeError("config must be a validated GenerationConfig instance")
+
+    # Import here to keep GeneratedDatasets independent from the curation layer,
+    # which uses that class as its input and output contract.
+    from bank_risk_data.curation import CurationResult, curate_datasets
+    from bank_risk_data.defects import inject_raw_data_quality_defects
+    from bank_risk_data.outputs import write_curation_outputs
+
+    generated = generate_all_datasets(config)
+    defect_rng = np.random.default_rng(config.project.random_seed + 1)
+    raw = inject_raw_data_quality_defects(generated, config, defect_rng)
+    result = curate_datasets(raw)
+    written = write_curation_outputs(result, output_root)
+    logger.info("Wrote raw and curated datasets: %s", written)
+    return result
