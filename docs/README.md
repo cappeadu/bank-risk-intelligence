@@ -1,9 +1,11 @@
 # Synthetic data generator documentation
 
-This folder explains what the synthetic data means, how to generate it, and
-what the generator assumes. Start with the first two guides if you are new to
-the project:
+This folder explains the project’s finish line, what the synthetic data
+means, how to generate it, and what the generator assumes. If you are new,
+start with the project scope guide, then use the data dictionary and
+generation guide as references:
 
+- [Project scope and questions](project-scope-and-questions.md): the version 1 finish line, database questions to answer, ML data path, and optional future additions.
 - [Data dictionary](data-dictionary.md): every column in the eight core datasets and how the records connect.
 - [Generation guide](generation-guide.md): prerequisites, exact `uv` commands, output folders, and how to run the pipeline.
 - [Assumptions and limitations](assumptions-and-limitations.md): fixed settings, demonstration defaults, accepted count differences, cleaning choices, and plain-language terminology.

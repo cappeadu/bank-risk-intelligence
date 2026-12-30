@@ -32,22 +32,11 @@ This is a learning and demonstration project, not a live banking decision system
 
 The application can help an analyst investigate and document an alert. It will not autonomously accuse a customer of fraud, freeze an account or submit a suspicious activity report. An authorised person reviews the evidence and makes those decisions.
 
-## Planned implementation stages
+## Project finish line
 
-We will build the project in small stages and review each stage before starting the next:
+The synthetic data generator is complete. The planned first useful version is deliberately bounded: load the curated data into SQLite, answer a defined set of SQL questions, run one baseline credit-risk experiment using data queried from the database, and build a small local alert-review interface. The project is done when those pieces work together and their results and limits are documented. Anomaly models, policy search, an LLM, an API, and hosted deployment are optional additions after that finish line.
 
-1. Generate and validate the synthetic datasets.
-2. Load the data into a relational database.
-3. Answer business questions with analytics and SQL.
-4. Build a small set of useful dashboards.
-5. Train and evaluate credit-risk and transaction-anomaly models.
-6. Expose core data and model functions through an API.
-7. Add policy document retrieval with source references.
-8. Connect the language model to controlled application functions.
-9. Create evidence-linked investigation drafts for analyst review.
-10. Package and deploy a hosted demonstration.
-
-The credit-risk target is loan default, defined for this project as 90 or more days past due. An anomaly score will indicate unusualness; it will not be presented as a fraud probability.
+See [Project scope, finish line, and questions to answer](docs/project-scope-and-questions.md) for the proposed work, example business questions, tool choices, and completion checklist. The credit-risk target is loan default, defined for this project as 90 or more days past due. Any future transaction anomaly score will indicate unusualness for review; it will not be presented as a fraud probability.
 
 ## Learning goals
 
