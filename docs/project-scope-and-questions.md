@@ -39,10 +39,10 @@ The synthetic generator is already complete. The remaining version 1 work is:
 1. **Load the curated datasets into SQLite.** Create one table per core
    dataset, keep the IDs and relationships, and check that loading the files
    preserves the expected row counts and references.
-2. **Answer a useful set of business questions with SQL.** Save the queries
-   and explain the results in plain language. The questions below are a
-   suggested bounded set; they are for this generated dataset, not claims
-   about a real bank.
+2. **Answer a useful set of business questions with SQL.** The first bounded
+   set of saved queries is implemented and explained in the
+   [SQL analysis guide](sql-analysis.md). Their results are for this
+   generated dataset, not claims about a real bank.
 3. **Run one credit-risk baseline experiment.** Read training rows from the
    database with a documented SQL query, prepare features in Python, train a
    simple model, and report how it performs on held-out later-period data.
@@ -139,7 +139,8 @@ guides.
 
 - [x] Curated files load into a local SQLite database with documented table
   links and checked row counts.
-- [ ] The chosen SQL questions run and their results are explained.
+- [x] The initial SQL questions run and their purpose is explained. Their
+  observed results can be reviewed by running the documented commands.
 - [ ] One baseline credit-risk experiment reads its data from the database,
   avoids future-data leakage, and includes a held-out evaluation report.
 - [ ] The local review app can show an alert and its linked evidence.

@@ -7,6 +7,7 @@ generation guide as references:
 
 - [Project scope and questions](project-scope-and-questions.md): the version 1 finish line, database questions to answer, ML data path, and optional future additions.
 - [SQLite database loading](database-loading.md): how to load the eight curated CSVs, the database constraints, repeat-run behavior, and test commands.
+- [SQL analysis queries](sql-analysis.md): saved read-only questions, how they are grouped, exact commands for running them, and what their results mean.
 - [Data dictionary](data-dictionary.md): every column in the eight core datasets and how the records connect.
 - [Generation guide](generation-guide.md): prerequisites, exact `uv` commands, output folders, and how to run the pipeline.
 - [Assumptions and limitations](assumptions-and-limitations.md): fixed settings, demonstration defaults, accepted count differences, cleaning choices, and plain-language terminology.
