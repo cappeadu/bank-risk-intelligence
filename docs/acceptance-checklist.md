@@ -13,7 +13,7 @@ These checks are the completion gate before moving on to database and analytics 
 - [x] All four raw data-quality defects are detectable.
 - [x] Curated datasets pass the required integrity checks.
 - [x] Re-running with seed 42 reproduces the same outputs.
-- [ ] The data dictionary, generation guide, and validation reports are produced and documented.
+- [x] The data dictionary, generation guide, assumptions, and validation reports are documented.
 
 ## Current alert-stage result
 

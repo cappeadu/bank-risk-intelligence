@@ -1,18 +1,16 @@
 # Synthetic data generator documentation
 
-This folder explains how the synthetic datasets are specified, generated, cleaned, and checked. Each stage guide is written alongside its implementation so the run commands and explanations match the code.
+This folder explains what the synthetic data means, how to generate it, and
+what the generator assumes. Start with the first two guides if you are new to
+the project:
 
-Planned guides:
-
-- [Loan repayments and monthly history](loan-history.md): repayment outcomes, snapshot logic, derived default fields, and the current repayment-count question.
+- [Data dictionary](data-dictionary.md): every column in the eight core datasets and how the records connect.
+- [Generation guide](generation-guide.md): prerequisites, exact `uv` commands, output folders, and how to run the pipeline.
+- [Assumptions and limitations](assumptions-and-limitations.md): fixed settings, demonstration defaults, accepted count differences, cleaning choices, and plain-language terminology.
+- [Loan repayments and monthly history](loan-history.md): repayment outcomes, snapshot logic, derived default fields, and the accepted repayment-count difference.
 - [Transactions and monitoring rules](transactions-and-monitoring.md): transaction fields, synthetic scenario defaults, rule catalogue, terminology, and interactive `uv` commands.
-- [Alerts and investigations](alerts-and-investigations.md): how rule matches become linked alerts and investigations, the investigation workflow defaults, and the alert-count mismatch found with seed 42.
+- [Alerts and investigations](alerts-and-investigations.md): how rule matches become linked alerts and investigations, plus the investigation workflow defaults.
 - [Raw and curated data](raw-and-curated-data.md): how configured defects are added, what curation changes, where files and validation reports are written, and how to run this stage.
-- The eight datasets, their fields, and the agreed generation assumptions.
-- A flowchart showing how customer and loan data lead to alerts and investigations.
-- Plain-language explanations of technical terms used in the specification.
-- How to install project dependencies and run the generator and tests with `uv`.
-- How raw defects are handled and how to read the generated reports.
 
 The [acceptance checklist](acceptance-checklist.md) records the project-wide completion checks and required dataset generation order.
 

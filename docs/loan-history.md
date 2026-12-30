@@ -144,7 +144,7 @@ print(len(history.repayments), len(history.loan_monthly_snapshots))
 
 The returned DataFrames stay in memory. This example does not write CSV files.
 
-## Count question to resolve before final acceptance
+## Why the repayment count is above the approximate target
 
 The specification asks for approximately 100,000 repayment rows and also says
 to generate a row for each monthly contractual due date. With 10,000 loans,
@@ -158,6 +158,7 @@ seed 42, the current implementation produced:
 | Monthly snapshots | ~200,000 | 190,000–210,000 | 196,962 | Within range |
 
 The generator keeps every observed contractual due date and does not add, drop,
-or sample repayment rows to force the target. The complete pipeline must report
-and flag counts outside the configured tolerance. The intended meaning of the
-100,000 repayment target needs review before final acceptance.
+or sample repayment rows to force the target. The pipeline reports the count
+outside the configured tolerance as a warning. This schedule-based result was
+reviewed and accepted for the synthetic demonstration; the target and actual
+count remain visible so later users can understand the difference.

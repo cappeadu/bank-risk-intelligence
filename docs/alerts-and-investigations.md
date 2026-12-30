@@ -87,8 +87,8 @@ The investigation columns are:
 Investigations are created for 70% of the alerts. The count is rounded to the
 nearest whole record (half values round up). Of those investigations, 80% are
 closed and the remainder are open or in progress; the closed count is rounded
-the same way. With the current seed 42 run (14,270 alerts), this gives 9,989
-investigations: 7,991 closed and 1,998 open or in progress. Each investigation
+the same way. With the current seed 42 run (14,130 alerts), this gives 9,891
+investigations: 7,913 closed and 1,978 open or in progress. Each investigation
 links to a different alert. Alert selection is uniform and without replacement,
 using the shared seeded NumPy random generator. Closed cases are selected from
 alerts with enough time left in the reporting period for the maximum configured
@@ -111,40 +111,19 @@ real people.
 ## Alert counts and investigation rates
 
 With the current YAML configuration and seed 42, rule evaluation creates
-**14,270 alerts**. There is no fixed alert-count target: every match produced by
+**14,130 alerts**. There is no fixed alert-count target: every match produced by
 the configured rules is retained and reported. Counts can change when the
 input data, rules, or configuration change.
 
-The largest counts are RULE009 (6,372) and RULE010 (2,367), followed by RULE011
-(889). Those rules overlap with other alerts, and RULE009 also matches ordinary
-international transactions when the customer’s prior history is mostly GB.
-RULE015 produced no match with this seed because the generated transactions do
-not deliberately create repeated failures. These are actual evaluation
-results; the code does not sample away matches or add made-up alerts to hit the
-target.
-
-| Rule | Alerts |
-| --- | ---: |
-| RULE001 | 1,600 |
-| RULE002 | 600 |
-| RULE003 | 402 |
-| RULE004 | 30 |
-| RULE005 | 30 |
-| RULE006 | 360 |
-| RULE007 | 160 |
-| RULE008 | 751 |
-| RULE009 | 6,372 |
-| RULE010 | 2,367 |
-| RULE011 | 889 |
-| RULE012 | 60 |
-| RULE013 | 29 |
-| RULE014 | 620 |
-| RULE015 | 0 |
-| **Total** | **14,270** |
+The total is the result of evaluating the rules against the generated
+transactions. Rules can overlap, so one transaction may cause more than one
+alert. Current counts for each rule can be read from the saved alerts CSV or
+recomputed from the generated inputs; the pipeline does not sample away
+matches or add alerts to meet a quota.
 
 Investigation records are derived from the alert count using the configured
-70% rate and 80% closed share. The 14,270-alert result therefore produces 9,989
-investigations: 7,991 closed and 1,998 open or in progress. These are synthetic
+70% rate and 80% closed share. The 14,130-alert result therefore produces 9,891
+investigations: 7,913 closed and 1,978 open or in progress. These are synthetic
 workflow proportions, not estimates of real bank staffing or case outcomes.
 
 ## Run this stage interactively
