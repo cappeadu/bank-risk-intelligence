@@ -146,7 +146,7 @@ guides.
 - [x] One baseline credit-risk experiment reads its data from the database,
   avoids future-data leakage, and tracks a held-out evaluation report in
   MLflow.
-- [ ] The local review app can show an alert and its linked evidence.
+- [x] The local review app can show an alert and its linked evidence.
 - [ ] The complete local workflow and its limitations are documented and
   covered by tests for the critical data paths.
 

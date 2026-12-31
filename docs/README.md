@@ -9,6 +9,7 @@ generation guide as references:
 - [SQLite database loading](database-loading.md): how to load the eight curated CSVs, the database constraints, repeat-run behavior, and test commands.
 - [SQL analysis queries](sql-analysis.md): saved read-only questions, how they are grouped, exact commands for running them, and what their results mean.
 - [Credit-risk baseline experiment](credit-risk-baseline.md): the 12-month default target, time-based split, simple model comparison, MLflow tracking, and run commands.
+- [Local alert review app](review-app.md): how to start the read-only alert queue, inspect linked evidence, and review related loan history.
 - [Data dictionary](data-dictionary.md): every column in the eight core datasets and how the records connect.
 - [Generation guide](generation-guide.md): prerequisites, exact `uv` commands, output folders, and how to run the pipeline.
 - [Assumptions and limitations](assumptions-and-limitations.md): fixed settings, demonstration defaults, accepted count differences, cleaning choices, and plain-language terminology.
