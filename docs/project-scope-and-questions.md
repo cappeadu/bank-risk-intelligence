@@ -43,10 +43,12 @@ The synthetic generator is already complete. The remaining version 1 work is:
    set of saved queries is implemented and explained in the
    [SQL analysis guide](sql-analysis.md). Their results are for this
    generated dataset, not claims about a real bank.
-3. **Run one credit-risk baseline experiment.** Read training rows from the
-   database with a documented SQL query, prepare features in Python, train a
-   simple model, and report how it performs on held-out later-period data.
-   This is included to practise ML engineering; it is not a production model.
+3. **Run one credit-risk baseline experiment.** The
+   [baseline experiment](credit-risk-baseline.md) reads training rows from the
+   database with a saved SQL query, compares a prior-only reference with
+   logistic regression, uses a held-out later-period test set, and records
+   both runs with local MLflow tracking. It is included to practise ML
+   engineering; it is not a production model.
 4. **Build one small local review app.** Show an alert queue and a selected
    alert’s triggering rule, transaction, customer context, and relevant loan
    history. Use it to inspect records, not to approve, accuse, freeze, or file
@@ -141,8 +143,9 @@ guides.
   links and checked row counts.
 - [x] The initial SQL questions run and their purpose is explained. Their
   observed results can be reviewed by running the documented commands.
-- [ ] One baseline credit-risk experiment reads its data from the database,
-  avoids future-data leakage, and includes a held-out evaluation report.
+- [x] One baseline credit-risk experiment reads its data from the database,
+  avoids future-data leakage, and tracks a held-out evaluation report in
+  MLflow.
 - [ ] The local review app can show an alert and its linked evidence.
 - [ ] The complete local workflow and its limitations are documented and
   covered by tests for the critical data paths.

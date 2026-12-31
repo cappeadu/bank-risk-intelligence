@@ -171,7 +171,7 @@ def query_database(tmp_path: Path) -> Path:
 
 def test_every_saved_query_runs_against_database_fixture(query_database: Path) -> None:
     query_files = sorted(SQL_DIRECTORY.rglob("*.sql"))
-    assert len(query_files) == 11
+    assert len(query_files) == 12
 
     for query_path in query_files:
         parameters = {}
